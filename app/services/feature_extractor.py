@@ -270,21 +270,34 @@ def extract_link_features(
     url_ent = shannon_entropy(href_clean)
     anc_ent = shannon_entropy(anchor_clean)
 
+    # Tautan internal ber-fragment (#...) yang disembunyikan sementara tanpa kata kunci spam,
+    # offscreen, atau tiny umumnya merupakan elemen UI bawaan (mis. batal balas komentar).
+    raw_href = str(element.get("href", "") or "").strip()
+    is_internal_ui_fragment = (
+        (not is_external)
+        and "#" in raw_href
+        and has_keyword == 0
+        and is_offscreen == 0
+        and is_tiny == 0
+    )
+
     # Exception Gate ala Rozid (memisahkan domain internal/tepercaya bersih vs tersusupi)
     is_trusted_base = (not is_external) or is_trusted_domain(href_clean)
     has_spam_signal = (has_keyword == 1 or is_hidden == 1 or is_offscreen == 1 or is_tiny == 1)
 
-    if is_trusted_base and not has_spam_signal:
+    if is_trusted_base and (not has_spam_signal or is_internal_ui_fragment):
         model_is_external = 0
+        if is_internal_ui_fragment:
+            is_hidden = 0
     else:
         model_is_external = 1
 
     return {
-        "url_entropy": float(url_ent),
-        "anchor_entropy": float(anc_ent),
-        "is_external": int(model_is_external),
-        "is_hidden": int(is_hidden),
-        "is_offscreen": int(is_offscreen),
-        "is_tiny": int(is_tiny),
-        "has_keyword": int(has_keyword),
+        "url_entropy": url_ent,
+        "anchor_entropy": anc_ent,
+        "is_external": model_is_external,
+        "is_hidden": is_hidden,
+        "is_offscreen": is_offscreen,
+        "is_tiny": is_tiny,
+        "has_keyword": has_keyword,
     }
