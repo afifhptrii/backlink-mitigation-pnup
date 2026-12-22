@@ -4,9 +4,11 @@ APScheduler==3.10.4
 requests==2.32.3
 beautifulsoup4==4.12.3
 lxml==5.2.2
-xgboost
+xgboost>=3.2.0
 numpy
 pandas
 PyMySQL==1.1.1
 python-dotenv==1.0.1
 Werkzeug==3.0.3
+paramiko
+apscheduler>=3.10,<4
